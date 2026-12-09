@@ -25,6 +25,8 @@ Item {
         anchors.fill: parent
         source: background
         radius: 64
+        // kept as one texture, so the blur isn't drawn again on every frame of the zoom's fade
+        cached: true
         opacity: backdrop.zoom
     }
 
