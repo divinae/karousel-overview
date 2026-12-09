@@ -99,9 +99,9 @@ Item {
         enabled: !overview.sceneEffect.gestureInProgress
         NumberAnimation { duration: overview.sceneEffect.animationDuration; easing.type: Easing.OutCubic }
     }
-    // rounded corners of the window thumbnails, Kiri's, which the real windows have at the start of the zoom too;
-    // without them square there and the theme's at the end
-    readonly property real windowRadius: sceneEffect.kiri.cornerRadius > 0 ? sceneEffect.kiri.cornerRadius : Kirigami.Units.largeSpacing * zoom
+    // rounded corners of the window thumbnails, Kiri's or the theme's, square at the start of the zoom, where they are the
+    // real windows: without the rounding's layer the window is drawn at its full resolution there
+    readonly property real windowRadius: (sceneEffect.kiri.cornerRadius > 0 ? sceneEffect.kiri.cornerRadius : Kirigami.Units.largeSpacing) * zoom
     // position of the zoomed-into row's viewport frame, in rows' coordinates
     property point zoomOrigin
 
