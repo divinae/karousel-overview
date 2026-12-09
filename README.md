@@ -63,7 +63,7 @@ that has this hook; otherwise switch Kiri's overview shortcut, hot corner and ge
 - Right-click and drag anywhere in a desktop's strip, also over windows, to pan it; it keeps going when you let go fast, and settles on a column
 - Small desktops slide out when the pointer reaches the right edge, or the top: click one to go to that desktop; while dragging a window they're always shown, drop it on one to move it there, also to a desktop far away (can be turned off)
 - While dragging a window, push it against the left or right edge to scroll the strip, against the top or bottom edge to move between desktops, or hold it over a desktop to switch to it
-- Arrow keys move focus between windows and desktops (Kiri scrolls along), Enter closes the overview on the focused window, Delete closes it, Escape clears the search or closes the overview
+- Arrow keys move focus between windows and desktops (Kiri scrolls along), Enter closes the overview on the focused window, Delete closes it, Escape ends a drag without dropping, clears the search or closes the overview
 
 The gaps between windows are the same as Kiri's, in pixels, although the windows are smaller.
 The height of the desktop rows, centering the clicked window, the "New desktop" row, app icons, window titles, minimized windows, the touchpad gesture and color blindness correction (KWin's own doesn't reach the overview, set the same there) can be changed in the effect's settings.

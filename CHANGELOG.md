@@ -3,6 +3,7 @@
 ## Unreleased
 - Made for Kiri instead of Karousel (the `kiri` branch; `master` stays for Karousel): drives Kiri's actions, its tabbed columns take the place of Karousel's stacked ones, a column moved to another desktop doesn't take the view along
 - The window corners and the focus ring follow Kiri's settings (corner radius, ring colour and width), and with Kiri's dynamic desktops the overview leaves removing empty desktops to Kiri
+- Escape during a drag ends only the drag, the window stays where it was, as in Kiri's own overview; before, it closed the overview
 
 ## 0.12.2
 - The touchpad gesture opens the overview also while a desktop switch is still sliding, e.g. right after a three-finger swipe: KWin doesn't start the overview meanwhile, which left it counted as open with nothing on screen, ignoring the gesture for a while; it now starts once the slide is over

@@ -542,7 +542,10 @@ Item {
         }
         switch (event.key) {
         case Qt.Key_Escape:
-            if (searchText !== "") {
+            // during a drag only the drag ends, the window stays where it was, as in Kiri's overview
+            if (draggedWindow !== null) {
+                cancelDrag();
+            } else if (searchText !== "") {
                 searchText = "";
             } else {
                 overview.sceneEffect.deactivate();
