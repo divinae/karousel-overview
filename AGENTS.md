@@ -1,11 +1,13 @@
 # Karousel Overview: notes for AI agents
 
 A Niri-style overview **KWin effect** (declarative QML `SceneEffect`, not a KWin script) for
-Plasma 6, made as a companion to Peter Fajdiga's [Karousel](https://github.com/peterfajdiga/karousel)
+Plasma 6. This `kiri` branch is for [Kiri](https://github.com/SeniorMatt/kiri) (niri-style fork of
+Peter Fajdiga's [Karousel](https://github.com/peterfajdiga/karousel); `master` stays the Karousel version)
 scrollable-tiling KWin script: all virtual desktops stacked vertically, each a zoomed-out strip
 of its columns including off-screen ones, with drag-and-drop rearranging, search (KRunner),
-minimap, gestures. It requires Karousel and drives it only through Karousel's global key
-bindings (Karousel has no API). Package Id `karousel_overview`, `KPackageStructure:
+minimap, gestures. It requires Kiri and drives it only through Kiri's actions in kglobalaccel
+(`/component/kiri`, no keys needed; Kiri has no API). Kiri's look (corner radius, focus ring, dynamic
+desktops) is read from kwinrc `[Script-kiri]` (`KiriSettings.qml`). Package Id `karousel_overview`, `KPackageStructure:
 KWin/Effect`, settings via `kcm_kwin4_genericscripted` + `config.ui`. Author Jakub Lipiński
 (GitHub `divinae`), GPL-3.0-or-later. Code at https://github.com/divinae/karousel-overview,
 KDE Store https://store.kde.org/p/2379855/, GitHub releases built by CI on tags. Push target:
@@ -23,7 +25,7 @@ KDE Store https://store.kde.org/p/2379855/, GitHub releases built by CI on tags.
   `DragController`, `DropHints`, `ExternalDrag`, `WheelNavigation`, `SearchOverlay`,
   `DesktopMinimap`, `DesktopPill`, `ColumnBar`, `Attention*`, `Backdrop`, `PanelsLayer`,
   `RoundedCorners`, `ColorCorrection`.
-- `KarouselDriver.qml`: invokes Karousel's shortcuts over kglobalaccel D-Bus.
+- `KarouselDriver.qml`: invokes Kiri's actions over kglobalaccel D-Bus.
 - `layout.js`: pure layout logic (`.pragma library`), the only unit-tested part.
   `i18n.js`: `tr()` / `trc()` wrappers using the effect's own domain.
 - `shaders/*.frag`: shader sources; compiled `*.frag.qsb` are committed in `package/contents/ui/`.
@@ -55,7 +57,7 @@ KDE Store https://store.kde.org/p/2379855/, GitHub releases built by CI on tags.
   KWin restart, and restarting the real KWin also restarts Xwayland (kills X11 apps). Do not
   do that; use `make nested` instead (it first runs `make install`, which does update the
   user's installed copy, so ask before running it). It starts a headless KWin with its own
-  D-Bus session/config in `/tmp/karousel-overview-nested` (`NESTED_STATE`), Karousel and the
+  D-Bus session/config in `/tmp/karousel-overview-nested` (`NESTED_STATE`), Kiri and the
   effect enabled, a few windows open. `WINDOWED=1 tools/nested.sh <state dir>` shows it in a
   window (toggle with the top-left corner or Ctrl+Alt+O). Drive it with
   `tools/nested-run.sh <state dir> <cmd...>`, e.g. the `qdbus6 ... invokeShortcut
@@ -88,16 +90,16 @@ KDE Store https://store.kde.org/p/2379855/, GitHub releases built by CI on tags.
 - A bug here crashes the compositor (whole session). Removing desktops while rows are being
   torn down crashed KWin, so empty desktops are removed only after each screen's overview is
   destroyed (`overviewDestroyed`, `Qt.callLater`).
-- Karousel state cannot be read directly: columns are rebuilt from window geometry, and moves
-  happen by focusing a window and invoking Karousel shortcuts (names in
-  `Layout.KarouselShortcuts`). Non-current desktops show windows where Karousel last placed
+- Kiri's state cannot be read directly: columns are rebuilt from window geometry (a tabbed column's
+  windows share one place, the shown one on top), and moves happen by focusing a window and invoking
+  Kiri's actions (names in `Layout.KiriShortcuts`). Non-current desktops show windows where Kiri last placed
   them (KWin pulls far off-screen windows back once a desktop is not current), kept in
   `effect.layouts` / `tiledLayouts`.
 - KWin gives a window its fullscreen/maximized geometry before reporting it; `tiledGeometry`
   works around that.
 - `tools/nested-run.sh` refuses to run without the nested bus, so commands never hit the real
   session; keep it that way. The nested session symlinks the real `~/.local/share/kwin` and
-  `locale`, so it uses the installed effect and Karousel.
+  `locale`, so it uses the installed effect and Kiri.
 - Store installs only get settings translations; the effect's own `.mo` must be in
   `~/.local/share/locale`, which only `make install` does.
 - Multi-screen: each screen shows only its windows; 4-finger swipe clashes with Plasma's
@@ -107,7 +109,8 @@ KDE Store https://store.kde.org/p/2379855/, GitHub releases built by CI on tags.
 
 ## Related
 
-- No code is shared with Glance, Fokus or Shift. Karousel itself is a third-party KWin script
-  (installed locally under `~/.local/share/kwin/scripts/karousel`), not in this workspace.
+- No code is shared with Glance, Fokus or Shift. Kiri is a third-party KWin script; the user's
+  patched copy is in `~/Git/plasma/kde-mods/kiri` (it skips its own overview while this effect is
+  enabled and routes its overview action here).
 - `.github/FUNDING.yml` (Ko-fi) is the same file used in the owner's other repos.
   `zephyr-theme`'s README lists this effect as part of the owner's setup.
