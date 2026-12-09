@@ -7,7 +7,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../package/contents/ui/layout.js", import.meta.url), "utf8")
     .replace(/^\.pragma library$/m, "");
 const Layout = {};
-vm.runInNewContext(source + "\nObject.assign(exports, { KiriShortcuts, KiriComponent, clamp, stripBounds, computeColumns, reorderTarget, insertHintX, stackMoves, stackBesideMoves, isStacked, fanOut, arrangeFills, fillShift, sharedColumn, ownColumn, slotX, clearX, coversArea, expelMoves, columnIndex, isTiledColumn, dropZone, scrollSteps, placeAtEnd, tileMoves, minimizedSlots, snapTarget, zoomScale, zoomOffset, wheelStep, touchpadScroll, edgeScrollSpeed, emptyDesktops, innerGaps, cssColor });", { exports: Layout });
+vm.runInNewContext(source + "\nObject.assign(exports, { KiriShortcuts, KiriComponent, clamp, stripBounds, computeColumns, reorderTarget, insertHintX, stackMoves, stackBesideMoves, isStacked, fanOut, arrangeFills, fillShift, sharedColumn, ownColumn, slotX, clearX, coversArea, expelMoves, columnIndex, isTiledColumn, dropZone, scrollSteps, placeAtEnd, tileMoves, minimizedSlots, snapTarget, zoomScale, zoomOffset, wheelStep, touchpadScroll, edgeScrollSpeed, emptyDesktops, innerGaps, cssColor, unparked });", { exports: Layout });
 
 const rect = (x, y, width, height) => ({ x, y, width, height });
 // objects from the vm context have that context's prototypes, which deepEqual tells apart
@@ -461,4 +461,14 @@ test("computeColumns puts the shown window of a tabbed column first", () => {
     assert.equal(columns.length, 1);
     assert.deepEqual(plain(columns[0].windows.map(window => window.id)), ["b", "c", "a"]);
     assert.equal(Layout.isStacked([rect, rect, rect]), true);
+});
+
+test("unparked moves a parked window back up to its screen", () => {
+    // two screens one above the other, 1080 high each: parked at the bottom of both, 1080 below the lower one's top
+    assert.deepEqual(plain(Layout.unparked({ x: 3000, y: 1088 + 1080, width: 500, height: 1000 }, 2160, 1080)),
+                     { x: 3000, y: 1088, width: 500, height: 1000 });
+    assert.deepEqual(plain(Layout.unparked({ x: 3000, y: 2160 + 8, width: 500, height: 1000 }, 2160, 0)),
+                     { x: 3000, y: 8, width: 500, height: 1000 });
+    const shown = { x: 100, y: 8, width: 500, height: 1000 };
+    assert.equal(Layout.unparked(shown, 2160, 0), shown);
 });

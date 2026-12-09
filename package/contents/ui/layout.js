@@ -500,3 +500,12 @@ function cssColor(text) {
     const channel = i => parseInt(hex.substr(i * 2, 2), 16) / 255;
     return { r: channel(0), g: channel(1), b: channel(2), a: hex.length === 8 ? channel(3) : 1 };
 }
+
+// where Kiri has a window it parked: with several screens it moves the columns that are off screen down to parkTop, the
+// bottom of all the screens, so that they don't show on the screen beside, by parkTop less the top of their own screen
+function unparked(geometry, parkTop, screenTop) {
+    if (geometry.y < parkTop - 0.5) {
+        return geometry;
+    }
+    return { x: geometry.x, y: geometry.y - (parkTop - screenTop), width: geometry.width, height: geometry.height };
+}

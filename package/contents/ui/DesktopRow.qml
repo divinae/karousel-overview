@@ -155,7 +155,7 @@ Item {
         if (windows.some(window => overviewRoot.sceneEffect.fillsScreen(window))) {
             return;
         }
-        const gaps = Layout.innerGaps(windows.map(window => window.frameGeometry));
+        const gaps = Layout.innerGaps(windows.map(window => overviewRoot.sceneEffect.kiriGeometry(window)));
         if (gaps.horizontal !== null) {
             overviewRoot.sceneEffect.horizontalGap = gaps.horizontal;
         }

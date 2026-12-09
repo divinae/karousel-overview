@@ -221,7 +221,7 @@ Item {
                 return remembered;
             }
         }
-        return window.frameGeometry;
+        return sceneEffect.kiriGeometry(window);
     }
 
     function currentDesktop() {

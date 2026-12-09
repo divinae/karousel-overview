@@ -3,6 +3,7 @@
 ## Unreleased
 - Made for Kiri instead of Karousel (the `kiri` branch; `master` stays for Karousel): drives Kiri's actions, its tabbed columns take the place of Karousel's stacked ones, a column moved to another desktop doesn't take the view along
 - The window corners and the focus ring follow Kiri's settings (corner radius, ring colour and width), and with Kiri's dynamic desktops the overview leaves removing empty desktops to Kiri
+- With several screens, the columns Kiri parks below all screens (off-screen ones, so they don't show on the screen beside) are shown in their place on their strip instead of as stray floating windows
 - Escape during a drag ends only the drag, the window stays where it was, as in Kiri's own overview; before, it closed the overview
 
 ## 0.12.2

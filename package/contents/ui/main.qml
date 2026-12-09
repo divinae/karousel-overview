@@ -57,10 +57,23 @@ KWinComponents.SceneEffect {
     property real horizontalGap: 0
     property real verticalGap: -1
 
+    // where Kiri has a window: its frame, or with several screens, where Kiri parks the columns off screen below all of
+    // them, where it would be on its screen
+    function kiriGeometry(window) {
+        const geometry = window.frameGeometry;
+        const workspace = KWinComponents.Workspace;
+        if (workspace.screens.length < 2 || window.desktops.length !== 1) {
+            return geometry;
+        }
+        const all = workspace.clientArea(KWinComponents.Workspace.FullArea, window.output, window.desktops[0]);
+        const shown = Layout.unparked(geometry, all.y + all.height, window.output.geometry.y);
+        return shown === geometry ? geometry : Qt.rect(shown.x, shown.y, shown.width, shown.height);
+    }
+
     function rememberGeometry(window) {
         const desktop = window.desktops.length === 1 ? window.desktops[0] : null;
         if (desktop !== null && desktop === KWinComponents.Workspace.currentDesktopForScreen(window.output)) {
-            const geometry = window.frameGeometry;
+            const geometry = kiriGeometry(window);
             const layout = {
                 geometry: Qt.rect(geometry.x, geometry.y, geometry.width, geometry.height),
                 desktop: desktop.id,
