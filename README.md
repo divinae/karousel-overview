@@ -1,6 +1,7 @@
 # Karousel Overview
 
-> **Archived**: no longer developed; replaced by [Kiri](https://github.com/SeniorMatt/kiri)'s built-in overview.
+> **This branch (`master`) is for [Karousel](https://github.com/peterfajdiga/karousel).** For
+> [Kiri](https://github.com/SeniorMatt/kiri), the niri-style fork of Karousel, use the `kiri` branch.
 
 [![CI](https://github.com/divinae/karousel-overview/actions/workflows/ci.yml/badge.svg)](https://github.com/divinae/karousel-overview/actions/workflows/ci.yml)
 [![KDE Store](https://img.shields.io/badge/KDE%20Store-Karousel%20Overview-1d99f3?logo=kde&logoColor=white)](https://store.kde.org/p/2379855/)
