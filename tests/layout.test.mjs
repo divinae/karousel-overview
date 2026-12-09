@@ -7,7 +7,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../package/contents/ui/layout.js", import.meta.url), "utf8")
     .replace(/^\.pragma library$/m, "");
 const Layout = {};
-vm.runInNewContext(source + "\nObject.assign(exports, { KarouselShortcuts, clamp, stripBounds, computeColumns, reorderTarget, insertHintX, stackMoves, stackBesideMoves, isStacked, fanOut, arrangeFills, fillShift, sharedColumn, ownColumn, slotX, clearX, coversArea, expelMoves, columnIndex, isTiledColumn, dropZone, scrollSteps, placeAtEnd, tileMoves, minimizedSlots, snapTarget, zoomScale, zoomOffset, wheelStep, touchpadScroll, edgeScrollSpeed, emptyDesktops, innerGaps });", { exports: Layout });
+vm.runInNewContext(source + "\nObject.assign(exports, { KiriShortcuts, KiriComponent, clamp, stripBounds, computeColumns, reorderTarget, insertHintX, stackMoves, stackBesideMoves, isStacked, fanOut, arrangeFills, fillShift, sharedColumn, ownColumn, slotX, clearX, coversArea, expelMoves, columnIndex, isTiledColumn, dropZone, scrollSteps, placeAtEnd, tileMoves, minimizedSlots, snapTarget, zoomScale, zoomOffset, wheelStep, touchpadScroll, edgeScrollSpeed, emptyDesktops, innerGaps, cssColor });", { exports: Layout });
 
 const rect = (x, y, width, height) => ({ x, y, width, height });
 // objects from the vm context have that context's prototypes, which deepEqual tells apart
@@ -140,19 +140,19 @@ test("edgeScrollSpeed is fastest at the edges and zero in the middle", () => {
 });
 
 test("stackMoves joins the neighbouring column directly", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     assert.deepEqual(plain(Layout.stackMoves([1, 1, 1], 1, 0)), [S.windowMoveLeft]);
     assert.deepEqual(plain(Layout.stackMoves([1, 1, 1], 1, 2)), [S.windowMoveRight]);
 });
 
 test("stackMoves moves the column next to the target first", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     assert.deepEqual(plain(Layout.stackMoves([1, 2, 1, 1], 3, 0)), [S.columnMoveLeft, S.columnMoveLeft, S.windowMoveLeft]);
     assert.deepEqual(plain(Layout.stackMoves([1, 1, 2, 1], 0, 3)), [S.columnMoveRight, S.columnMoveRight, S.windowMoveRight]);
 });
 
 test("stackMoves takes the window out of a shared column first", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     // out to a new column on the right, which is then next to the target on the right
     assert.deepEqual(plain(Layout.stackMoves([2, 1], 0, 1)), [S.windowMoveRight, S.windowMoveRight]);
     assert.deepEqual(plain(Layout.stackMoves([1, 3], 1, 0)), [S.windowMoveRight, S.columnMoveLeft, S.windowMoveLeft]);
@@ -168,19 +168,19 @@ test("minimizedSlots lays windows out one after another", () => {
     assert.deepEqual(plain(Layout.minimizedSlots([], 1000, 10)), { xs: [], end: 1000 });
 });
 
-test("Karousel shortcut names match Karousel's key bindings", () => {
-    assert.equal(Layout.KarouselShortcuts.columnMoveLeft, "karousel-column-move-left");
-    assert.equal(Layout.KarouselShortcuts.columnMoveRight, "karousel-column-move-right");
-    assert.equal(Layout.KarouselShortcuts.windowMoveLeft, "karousel-window-move-left");
-    assert.equal(Layout.KarouselShortcuts.windowMoveRight, "karousel-window-move-right");
-    assert.equal(Layout.KarouselShortcuts.scrollLeftColumn, "karousel-grid-scroll-left-column");
-    assert.equal(Layout.KarouselShortcuts.scrollRightColumn, "karousel-grid-scroll-right-column");
-    assert.equal(Layout.KarouselShortcuts.scrollFocused, "karousel-grid-scroll-focused");
-    assert.equal(Layout.KarouselShortcuts.windowMoveUp, "karousel-window-move-up");
-    assert.equal(Layout.KarouselShortcuts.windowMoveDown, "karousel-window-move-down");
-    assert.equal(Layout.KarouselShortcuts.columnToggleStacked, "karousel-column-toggle-stacked");
-    assert.equal(Layout.KarouselShortcuts.windowToggleFloating, "karousel-window-toggle-floating");
-    assert.equal(Layout.KarouselShortcuts.columnMoveToDesktop + 3, "karousel-column-move-to-desktop-3");
+test("shortcut names match Kiri's actions", () => {
+    assert.equal(Layout.KiriShortcuts.columnMoveLeft, "column-move-left");
+    assert.equal(Layout.KiriShortcuts.columnMoveRight, "column-move-right");
+    assert.equal(Layout.KiriShortcuts.windowMoveLeft, "window-move-left");
+    assert.equal(Layout.KiriShortcuts.windowMoveRight, "window-move-right");
+    assert.equal(Layout.KiriShortcuts.scrollLeftColumn, "grid-scroll-left-column");
+    assert.equal(Layout.KiriShortcuts.scrollRightColumn, "grid-scroll-right-column");
+    assert.equal(Layout.KiriShortcuts.scrollFocused, "grid-scroll-focused");
+    assert.equal(Layout.KiriShortcuts.windowMoveUp, "window-move-up");
+    assert.equal(Layout.KiriShortcuts.windowMoveDown, "window-move-down");
+    assert.equal(Layout.KiriShortcuts.columnToggleStacked, "column-toggle-tabbed");
+    assert.equal(Layout.KiriShortcuts.windowToggleFloating, "window-toggle-floating");
+    assert.equal(Layout.KiriShortcuts.columnMoveToDesktop + 3, "column-move-to-desktop-no-focus-3");
 });
 
 test("emptyDesktops leaves out desktops with windows and kept ones", () => {
@@ -208,7 +208,7 @@ test("innerGaps takes the most common gap, a window Karousel doesn't tile can be
 });
 
 test("tileMoves moves a window alone in its column next to the target", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     assert.deepEqual(plain(Layout.tileMoves([1, 1, 1], 0, 2, 1)), [S.columnMoveRight, S.columnMoveRight]);
     assert.deepEqual(plain(Layout.tileMoves([1, 1, 1], 0, 2, -1)), [S.columnMoveRight]);
     assert.deepEqual(plain(Layout.tileMoves([1, 1, 1], 2, 0, -1)), [S.columnMoveLeft, S.columnMoveLeft]);
@@ -217,7 +217,7 @@ test("tileMoves moves a window alone in its column next to the target", () => {
 });
 
 test("tileMoves takes the window out of a shared column", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     assert.deepEqual(plain(Layout.tileMoves([2, 1], 0, 1, -1)), [S.windowMoveRight]);
     assert.deepEqual(plain(Layout.tileMoves([1, 2], 1, 0, 1)), [S.windowMoveRight, S.columnMoveLeft]);
     // beside the column it was in
@@ -226,7 +226,7 @@ test("tileMoves takes the window out of a shared column", () => {
 });
 
 test("stackBesideMoves puts the window above or below the target in its column", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     // joins at the bottom, below the only window there already
     assert.deepEqual(plain(Layout.stackBesideMoves([1, 1], 0, 0, 1, 0, 1)), [S.windowMoveRight]);
     assert.deepEqual(plain(Layout.stackBesideMoves([1, 1], 0, 0, 1, 0, -1)), [S.windowMoveRight, S.windowMoveUp]);
@@ -245,7 +245,7 @@ test("isStacked tells overlapping windows from ones one under another", () => {
 });
 
 test("expelMoves takes the window out of its column to where it's dropped", () => {
-    const S = Layout.KarouselShortcuts;
+    const S = Layout.KiriShortcuts;
     // right after its old column, left of it, after the last one
     assert.deepEqual(plain(Layout.expelMoves(0, 1)), [S.windowMoveRight]);
     assert.deepEqual(plain(Layout.expelMoves(1, 1)), [S.windowMoveRight, S.columnMoveLeft]);
@@ -440,4 +440,25 @@ test("ownColumn finds the column as wide as the window nearest to where it was",
 test("clearX shows a window with no known place after the columns reaching over where it is", () => {
     assert.equal(Layout.clearX(0, [rect(-400, 0, 900, 1000), rect(508, 0, 600, 1000)], 8), 508);
     assert.equal(Layout.clearX(0, [rect(-900, 0, 892, 1000)], 8), 0);
+});
+
+test("cssColor reads Kiri's colours with the alpha last", () => {
+    assert.deepEqual(plain(Layout.cssColor("#ff000080")), { r: 1, g: 0, b: 0, a: 128 / 255 });
+    assert.deepEqual(plain(Layout.cssColor("#00ff00")), { r: 0, g: 1, b: 0, a: 1 });
+    assert.deepEqual(plain(Layout.cssColor("#f008")), { r: 1, g: 0, b: 0, a: 136 / 255 });
+    assert.equal(Layout.cssColor("blue"), null);
+    assert.equal(Layout.cssColor(""), null);
+    assert.equal(Layout.cssColor(undefined), null);
+});
+
+test("computeColumns puts the shown window of a tabbed column first", () => {
+    const rect = { x: 0, y: 0, width: 500, height: 1000 };
+    const columns = Layout.computeColumns([
+        { window: { id: "a", stackingOrder: 3 }, geometry: rect },
+        { window: { id: "b", stackingOrder: 5 }, geometry: rect },
+        { window: { id: "c", stackingOrder: 4 }, geometry: rect },
+    ]);
+    assert.equal(columns.length, 1);
+    assert.deepEqual(plain(columns[0].windows.map(window => window.id)), ["b", "c", "a"]);
+    assert.equal(Layout.isStacked([rect, rect, rect]), true);
 });

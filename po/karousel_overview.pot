@@ -338,23 +338,23 @@ msgstr ""
 msgid "Demands attention"
 msgstr ""
 
-#: package/contents/ui/WindowThumb.qml:295
+#: package/contents/ui/WindowThumb.qml:298
 msgid "Fullscreen"
 msgstr ""
 
-#: package/contents/ui/WindowThumb.qml:295
+#: package/contents/ui/WindowThumb.qml:298
 msgid "Maximized"
 msgstr ""
 
-#: package/contents/ui/WindowThumb.qml:314
+#: package/contents/ui/WindowThumb.qml:317
 msgctxt "@action:button a window"
 msgid "Close"
 msgstr ""
 
-#: package/contents/ui/WindowThumb.qml:345
+#: package/contents/ui/WindowThumb.qml:348
 msgid "Toggle floating"
 msgstr ""
 
-#: package/contents/ui/main.qml:164
+#: package/contents/ui/main.qml:166
 msgid "Karousel: Toggle overview"
 msgstr ""

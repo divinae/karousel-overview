@@ -2,7 +2,7 @@
     "KPackageStructure": "KWin/Effect",
     "KPlugin": {
         "Name": "Karousel Overview",
-        "Description": "Niri-style overview of scrollable desktops, made for Karousel; activated with a keyboard shortcut or a screen edge",
+        "Description": "Niri-style overview of scrollable desktops, made for Kiri; activated with a keyboard shortcut or a screen edge",
         "Icon": "preferences-system-windows",
         "Authors": [{
             "Email": "lipinski.j@pm.me",

@@ -1,0 +1,7 @@
+[Script-kiri]
+cornerRadius=12
+focusRingActiveColor=#1a1d2173
+focusRingWidth=3
+namedDesktops=["Browser","Comunication","Dev"]
+windowRules=[{"class": "(org\\\\.kde\\\\.)?plasmashell", "tile": false}]
+dynamicDesktops=true

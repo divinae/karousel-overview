@@ -190,15 +190,18 @@ Item {
         opacity: thumb.overviewRoot.zoom
     }
 
-    // like the active window's outline of the Breeze Round decoration: the theme's text colour, see-through; the window
+    // Kiri's focus ring, its colour and width, or the theme's text colour, see-through, when Kiri has none; the window
     // a dragged one would join in the highlight colour, thicker, it has to stand out
     Rectangle {
+        readonly property var kiri: thumb.overviewRoot.sceneEffect.kiri
+
         anchors.fill: parent
         anchors.margins: -border.width
         color: "transparent"
         radius: thumb.overviewRoot.windowRadius + border.width
-        border.width: thumb.dropTarget ? 6 : 3
-        border.color: thumb.dropTarget ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.45)
+        border.width: thumb.dropTarget ? 6 : kiri.focusRingEnabled ? kiri.focusRingWidth : 3
+        border.color: thumb.dropTarget ? Kirigami.Theme.highlightColor
+            : kiri.focusRingEnabled ? kiri.focusRingColor : Qt.alpha(Kirigami.Theme.textColor, 0.45)
         // while dragging, only the window the dragged one would join is highlighted, not every one passed over
         visible: thumb.selected || thumb.dropTarget || (hover.hovered && thumb.overviewRoot.draggedWindow === null)
         // fainter when only hovered, so that the selected one, which Enter opens, stands out

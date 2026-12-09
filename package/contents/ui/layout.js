@@ -3,27 +3,28 @@
 // Pure layout logic of the overview, kept out of QML so that it can be tested with node (see tests/).
 // Rectangles are plain {x, y, width, height} objects in workspace coordinates.
 
-// Karousel's key bindings, the only way to control it from outside
-const KarouselShortcuts = {
-    columnMoveLeft: "karousel-column-move-left",
-    columnMoveRight: "karousel-column-move-right",
-    // a window alone in its column joins the neighbouring column, otherwise it leaves its column to that side
-    windowMoveLeft: "karousel-window-move-left",
-    windowMoveRight: "karousel-window-move-right",
+// Kiri's actions, registered with kglobalaccel under its own component, the only way to control it from outside
+const KiriComponent = "/component/kiri";
+const KiriShortcuts = {
+    columnMoveLeft: "column-move-left",
+    columnMoveRight: "column-move-right",
+    // a window alone in its column joins the neighbouring column at its bottom, otherwise it leaves its column to that side
+    windowMoveLeft: "window-move-left",
+    windowMoveRight: "window-move-right",
     // within its column
-    windowMoveUp: "karousel-window-move-up",
-    windowMoveDown: "karousel-window-move-down",
-    // between the windows of the focused column one under another and only one expanded at a time
-    columnToggleStacked: "karousel-column-toggle-stacked",
-    // the active window between tiled by Karousel and floating
-    windowToggleFloating: "karousel-window-toggle-floating",
-    // the focused column, kept together, to the end of desktop N, from 1 to 12, followed by the number
-    columnMoveToDesktop: "karousel-column-move-to-desktop-",
+    windowMoveUp: "window-move-up",
+    windowMoveDown: "window-move-down",
+    // between the windows of the focused column one under another and tabbed, only one shown at a time
+    columnToggleStacked: "column-toggle-tabbed",
+    // the active window between tiled by Kiri and floating
+    windowToggleFloating: "window-toggle-floating",
+    // the focused column, kept together, to desktop N, from 1 to 12, followed by the number; the view stays here
+    columnMoveToDesktop: "column-move-to-desktop-no-focus-",
     // moves the view by one column, without changing focus
-    scrollLeftColumn: "karousel-grid-scroll-left-column",
-    scrollRightColumn: "karousel-grid-scroll-right-column",
+    scrollLeftColumn: "grid-scroll-left-column",
+    scrollRightColumn: "grid-scroll-right-column",
     // scrolls so that the focused window is in the middle of the screen
-    scrollFocused: "karousel-grid-scroll-focused",
+    scrollFocused: "grid-scroll-focused",
 };
 
 function repeat(name, count) {
@@ -52,7 +53,10 @@ function stripBounds(screen, geometries) {
 // entries are {window, geometry}, columns are {x, y, width, bottom, windows}, each one's windows from top to bottom
 function computeColumns(entries) {
     const columns = [];
-    for (const entry of entries.slice().sort((a, b) => a.geometry.y - b.geometry.y)) {
+    // the windows of a tabbed column are all in the same place, Kiri raises the shown one, the others below it keep their
+    // order, so from the top down that's the shown one first, then the others in their order
+    const byPlace = (a, b) => a.geometry.y - b.geometry.y || (b.window.stackingOrder ?? 0) - (a.window.stackingOrder ?? 0);
+    for (const entry of entries.slice().sort(byPlace)) {
         const geometry = entry.geometry;
         const right = geometry.x + geometry.width;
         const column = columns.find(column => {
@@ -127,7 +131,7 @@ function stackMoves(columnSizes, source, target) {
     let targetPosition = target;
     if (columnSizes[source] > 1) {
         // take the window out of its column first, into a new column on its right
-        moves.push(KarouselShortcuts.windowMoveRight);
+        moves.push(KiriShortcuts.windowMoveRight);
         position = source + 1;
         if (target > source) {
             targetPosition = target + 1;
@@ -135,12 +139,12 @@ function stackMoves(columnSizes, source, target) {
     }
     if (targetPosition < position) {
         // right next to the target column on its right, then join it
-        moves.push(...repeat(KarouselShortcuts.columnMoveLeft, position - targetPosition - 1));
-        moves.push(KarouselShortcuts.windowMoveLeft);
+        moves.push(...repeat(KiriShortcuts.columnMoveLeft, position - targetPosition - 1));
+        moves.push(KiriShortcuts.windowMoveLeft);
     } else {
         // right next to the target column on its left, then join it
-        moves.push(...repeat(KarouselShortcuts.columnMoveRight, targetPosition - position - 1));
-        moves.push(KarouselShortcuts.windowMoveRight);
+        moves.push(...repeat(KiriShortcuts.columnMoveRight, targetPosition - position - 1));
+        moves.push(KiriShortcuts.windowMoveRight);
     }
     return moves;
 }
@@ -311,7 +315,7 @@ function stackBesideMoves(columnSizes, source, index, target, targetIndex, side)
     const position = source === target ? index : columnSizes[target];
     const otherTarget = targetIndex > position ? targetIndex - 1 : targetIndex;
     const final = side < 0 ? otherTarget : otherTarget + 1;
-    moves.push(...repeat(final < position ? KarouselShortcuts.windowMoveUp : KarouselShortcuts.windowMoveDown, Math.abs(final - position)));
+    moves.push(...repeat(final < position ? KiriShortcuts.windowMoveUp : KiriShortcuts.windowMoveDown, Math.abs(final - position)));
     return moves;
 }
 
@@ -320,8 +324,8 @@ function stackBesideMoves(columnSizes, source, index, target, targetIndex, side)
 function expelMoves(source, target) {
     // a new column on its right first
     const position = source + 1;
-    return [KarouselShortcuts.windowMoveRight,
-        ...repeat(target < position ? KarouselShortcuts.columnMoveLeft : KarouselShortcuts.columnMoveRight, Math.abs(target - position))];
+    return [KiriShortcuts.windowMoveRight,
+        ...repeat(target < position ? KiriShortcuts.columnMoveLeft : KiriShortcuts.columnMoveRight, Math.abs(target - position))];
 }
 
 // Karousel shortcuts that move the focused window from the column at index source into a column of its own right next
@@ -332,7 +336,7 @@ function tileMoves(columnSizes, source, target, side) {
     let targetPosition = target;
     if (columnSizes[source] > 1) {
         // take the window out of its column first, into a new column on its right
-        moves.push(KarouselShortcuts.windowMoveRight);
+        moves.push(KiriShortcuts.windowMoveRight);
         position = source + 1;
         if (target > source) {
             targetPosition = target + 1;
@@ -341,7 +345,7 @@ function tileMoves(columnSizes, source, target, side) {
     // where the window's column goes among the other columns
     const otherTarget = targetPosition > position ? targetPosition - 1 : targetPosition;
     const final = side < 0 ? otherTarget : otherTarget + 1;
-    moves.push(...repeat(final < position ? KarouselShortcuts.columnMoveLeft : KarouselShortcuts.columnMoveRight, Math.abs(final - position)));
+    moves.push(...repeat(final < position ? KiriShortcuts.columnMoveLeft : KiriShortcuts.columnMoveRight, Math.abs(final - position)));
     return moves;
 }
 
@@ -480,4 +484,19 @@ function mostCommon(values) {
         }
     }
     return best;
+}
+
+// a colour written as in Kiri's settings, niri's CSS form #rgb, #rgba, #rrggbb or #rrggbbaa (alpha last, unlike Qt's
+// #aarrggbb), as {r, g, b, a} from 0 to 1; null when it isn't one of these
+function cssColor(text) {
+    const match = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(String(text ?? "").trim());
+    if (match === null) {
+        return null;
+    }
+    let hex = match[1];
+    if (hex.length <= 4) {
+        hex = hex.split("").map(digit => digit + digit).join("");
+    }
+    const channel = i => parseInt(hex.substr(i * 2, 2), 16) / 255;
+    return { r: channel(0), g: channel(1), b: channel(2), a: hex.length === 8 ? channel(3) : 1 };
 }

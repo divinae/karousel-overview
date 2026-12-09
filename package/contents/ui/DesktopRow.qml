@@ -699,7 +699,7 @@ Item {
             if (window === null || KWinComponents.Workspace.activeWindow !== window || row.isCentered(window)) {
                 return;
             }
-            row.overviewRoot.karousel.invoke([Layout.KarouselShortcuts.scrollFocused]);
+            row.overviewRoot.karousel.invoke([Layout.KiriShortcuts.scrollFocused]);
             // the zoom waits for it to arrive through D-Bus, see readyToZoom
             row.centeredWindow = window;
             row.centeringUntil = Date.now() + 400;

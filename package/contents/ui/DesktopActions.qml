@@ -10,12 +10,13 @@ QtObject {
 
     required property OverviewScreen overviewRoot
 
-    // desktops created here while the setting is on are temporary, removed again once empty, see removeEmptyDesktops
+    // desktops created here while the setting is on are temporary, removed again once empty, see removeEmptyDesktops;
+    // not with Kiri's dynamic desktops, which removes empty ones itself
     function createDesktop(position = KWinComponents.Workspace.desktops.length) {
         KWinComponents.Workspace.createDesktop(position, "");
         const desktops = KWinComponents.Workspace.desktops;
         const desktop = desktops[position];
-        if (overviewRoot.config.RemoveEmptyDesktops) {
+        if (overviewRoot.config.RemoveEmptyDesktops && !overviewRoot.sceneEffect.kiri.dynamicDesktops) {
             const ids = desktops.map(desktop => desktop.id);
             overviewRoot.sceneEffect.temporaryDesktops = overviewRoot.sceneEffect.temporaryDesktops.filter(id => ids.includes(id)).concat([desktop.id]);
         }
@@ -59,7 +60,7 @@ QtObject {
         }
         rememberAtEnd(windows, desktop);
         overviewRoot.focusWindow(windows[0]);
-        overviewRoot.karousel.invoke([Layout.KarouselShortcuts.columnMoveToDesktop + (index + 1)]);
+        overviewRoot.karousel.invoke([Layout.KiriShortcuts.columnMoveToDesktop + (index + 1)]);
         Qt.callLater(overviewRoot.refreshSelection);
     }
 

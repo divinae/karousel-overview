@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs a headless KWin with its own D-Bus session, config and cache, with the
-# overview effect and Karousel enabled. Restarting the real KWin to load a new
+# overview effect and Kiri enabled. Restarting the real KWin to load a new
 # version of the effect also restarts Xwayland, which kills X11 apps.
 #
 # Usage: tools/nested.sh <state dir> [applications...]
@@ -12,13 +12,13 @@ set -e
 state="$(realpath -m "$1")"
 shift
 mkdir -p "$state/config" "$state/cache" "$state/state" "$state/data"
-# the installed effect and Karousel, the rest of the data directory stays separate
+# the installed effect and Kiri, the rest of the data directory stays separate
 ln -sfn "${XDG_DATA_HOME:-$HOME/.local/share}/kwin" "$state/data/kwin"
 # and the effect's translations, installed by make install
 ln -sfn "${XDG_DATA_HOME:-$HOME/.local/share}/locale" "$state/data/locale"
 cat > "$state/config/kwinrc" <<CONFIG
 [Plugins]
-karouselEnabled=true
+kiriEnabled=true
 karousel_overviewEnabled=true
 # Plasma's own overview takes the top-left corner by default
 overviewEnabled=false
@@ -31,9 +31,9 @@ Meta=org.kde.kglobalaccel,/component/kwin,org.kde.kglobalaccel.Component,invokeS
 [Effect-karousel_overview]
 BorderActivate=7
 CONFIG
-# KAROUSEL_CONFIG adds lines to Karousel's settings, e.g. KAROUSEL_CONFIG=stackColumnsByDefault=true
-if [ -n "${KAROUSEL_CONFIG:-}" ]; then
-    printf '\n[Script-karousel]\n%s\n' "$KAROUSEL_CONFIG" >> "$state/config/kwinrc"
+# KIRI_CONFIG adds lines to Kiri's settings, e.g. KIRI_CONFIG=tabbedColumnsByDefault=true
+if [ -n "${KIRI_CONFIG:-}" ]; then
+    printf '\n[Script-kiri]\n%s\n' "$KIRI_CONFIG" >> "$state/config/kwinrc"
 fi
 # OVERVIEW_CONFIG adds lines to the effect's settings, e.g. OVERVIEW_CONFIG=SearchWindowsFirst=false
 if [ -n "${OVERVIEW_CONFIG:-}" ]; then
@@ -53,7 +53,7 @@ fi
 # runs inside the nested session, before the applications
 cat > "$state/session.sh" <<SESSION
 #!/bin/bash
-# D-Bus activated services, like kactivitymanagerd which Karousel needs for tiling, need the Wayland display
+# D-Bus activated services, like kactivitymanagerd which Kiri needs for tiling, need the Wayland display
 dbus-update-activation-environment WAYLAND_DISPLAY XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_DATA_HOME
 qdbus6 org.kde.ActivityManager /ActivityManager/Activities org.kde.ActivityManager.Activities.CurrentActivity > /dev/null
 echo "\$DBUS_SESSION_BUS_ADDRESS" > "$state/bus"

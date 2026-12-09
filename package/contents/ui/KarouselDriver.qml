@@ -4,13 +4,14 @@ import QtQuick
 import org.kde.kwin as KWinComponents
 import "layout.js" as Layout
 
-// drives Karousel, which has no API of its own, through its key bindings, which act on the focused window
+// drives Kiri, which has no API of its own, through its actions in kglobalaccel, which act on the focused window; they
+// work without keys bound to them
 Item {
     id: driver
 
     required property OverviewScreen overviewRoot
 
-    // whether Karousel's key bindings are there to drive it
+    // whether Kiri's actions are there to drive it
     property bool available: false
 
     function check() {
@@ -32,22 +33,22 @@ Item {
     }
 
     function moveColumn(window, delta) {
-        moveWindow(window, Layout.repeat(delta < 0 ? Layout.KarouselShortcuts.columnMoveLeft : Layout.KarouselShortcuts.columnMoveRight, Math.abs(delta)));
+        moveWindow(window, Layout.repeat(delta < 0 ? Layout.KiriShortcuts.columnMoveLeft : Layout.KiriShortcuts.columnMoveRight, Math.abs(delta)));
     }
 
     // scrolls Karousel's view of the current desktop by whole columns, positive to the left
     function scroll(columns) {
-        invoke(Layout.repeat(columns > 0 ? Layout.KarouselShortcuts.scrollLeftColumn : Layout.KarouselShortcuts.scrollRightColumn, Math.abs(columns)));
+        invoke(Layout.repeat(columns > 0 ? Layout.KiriShortcuts.scrollLeftColumn : Layout.KiriShortcuts.scrollRightColumn, Math.abs(columns)));
     }
 
     // between Karousel's stacked layout for the window's column and its windows one under another
     function toggleStacked(window) {
-        moveWindow(window, [Layout.KarouselShortcuts.columnToggleStacked]);
+        moveWindow(window, [Layout.KiriShortcuts.columnToggleStacked]);
     }
 
     // lets Karousel stop tiling a window, or tile it again
     function toggleFloating(window) {
-        moveWindow(window, [Layout.KarouselShortcuts.windowToggleFloating]);
+        moveWindow(window, [Layout.KiriShortcuts.windowToggleFloating]);
     }
 
     // moves a window into the column of another window on the same desktop, above it for side -1 or below for 1,
@@ -72,7 +73,7 @@ Item {
             const column = joined();
             if (column !== undefined && row.isStackedColumn(column) !== stacked) {
                 overviewRoot.focusWindow(window);
-                invoke([Layout.KarouselShortcuts.columnToggleStacked]);
+                invoke([Layout.KiriShortcuts.columnToggleStacked]);
             }
         });
     }
@@ -185,19 +186,20 @@ Item {
     KWinComponents.DBusCall {
         id: invokeShortcut
         service: "org.kde.kglobalaccel"
-        path: "/component/kwin"
+        path: Layout.KiriComponent
+        dbusInterface: "org.kde.kglobalaccel.Component"
         method: "invokeShortcut"
     }
 
     KWinComponents.DBusCall {
         id: karouselCheck
         service: "org.kde.kglobalaccel"
-        path: "/component/kwin"
+        path: Layout.KiriComponent
         dbusInterface: "org.kde.kglobalaccel.Component"
         method: "shortcutNames"
         onFinished: returnValue => {
             // the list of names may not arrive as a JavaScript array, as a string it's a comma-separated list
-            driver.available = String(returnValue[0]).includes(Layout.KarouselShortcuts.scrollLeftColumn);
+            driver.available = String(returnValue[0]).includes(Layout.KiriShortcuts.scrollLeftColumn);
         }
     }
 }

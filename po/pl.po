@@ -365,23 +365,23 @@ msgstr "Wyczyść"
 msgid "Demands attention"
 msgstr "Wymaga uwagi"
 
-#: package/contents/ui/WindowThumb.qml:295
+#: package/contents/ui/WindowThumb.qml:298
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: package/contents/ui/WindowThumb.qml:295
+#: package/contents/ui/WindowThumb.qml:298
 msgid "Maximized"
 msgstr "Zmaksymalizowane"
 
-#: package/contents/ui/WindowThumb.qml:314
+#: package/contents/ui/WindowThumb.qml:317
 msgctxt "@action:button a window"
 msgid "Close"
 msgstr "Zamknij"
 
-#: package/contents/ui/WindowThumb.qml:345
+#: package/contents/ui/WindowThumb.qml:348
 msgid "Toggle floating"
 msgstr "Przełącz pływanie"
 
-#: package/contents/ui/main.qml:164
+#: package/contents/ui/main.qml:166
 msgid "Karousel: Toggle overview"
 msgstr "Karousel: Przełącz przegląd"

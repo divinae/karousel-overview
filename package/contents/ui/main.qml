@@ -8,6 +8,8 @@ KWinComponents.SceneEffect {
     id: effect
 
     property bool activated: false
+    // Kiri's corner radius, focus ring and dynamic desktops
+    readonly property KiriSettings kiri: KiriSettings {}
     property bool gestureInProgress: false
     property real partialActivationFactor: 0
     readonly property int animationDuration: Kirigami.Units.longDuration
@@ -300,6 +302,7 @@ KWinComponents.SceneEffect {
         }
         deactivateTimer.stop();
         colorCorrectionCheck.call();
+        kiri.reload();
         show();
         activated = true;
     }
@@ -315,6 +318,7 @@ KWinComponents.SceneEffect {
     function partialActivate(factor) {
         if (!visible) {
             colorCorrectionCheck.call();
+            kiri.reload();
         }
         deactivateTimer.stop();
         show();
