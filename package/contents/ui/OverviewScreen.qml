@@ -42,6 +42,8 @@ Item {
     // although the windows are smaller, see main.qml
     readonly property real horizontalGap: sceneEffect.horizontalGap
     readonly property real verticalGap: sceneEffect.verticalGap >= 0 ? sceneEffect.verticalGap : horizontalGap
+    // KWin's windows, for bindings: Workspace.windows has no change signal, see the Connections to Workspace
+    property var windows: []
     property var selectedWindow: null
     readonly property var draggedWindow: dragController.window
     // what moves the rows or the minimap under a still pointer, see DragController.dragState
@@ -146,7 +148,7 @@ Item {
         const result = {};
         // only the desktops with one, most have none
         const desktops = new Set();
-        for (const window of KWinComponents.Workspace.windows) {
+        for (const window of windows) {
             if (!window.minimized && sceneEffect.fillsScreen(window)) {
                 window.desktops.forEach(desktop => desktops.add(desktop));
             }
@@ -230,7 +232,7 @@ Item {
 
     // the windows that ask for attention, themselves or through one of their dialogs, also a dialog's dialog, which the
     // rows don't show; once for all the bindings that ask, see WindowThumb
-    readonly property var attentionWindows: KWinComponents.Workspace.windows.filter(window => window.demandsAttention).map(window => {
+    readonly property var attentionWindows: windows.filter(window => window.demandsAttention).map(window => {
         let root = window;
         for (let i = 0; i < 10 && root.transientFor; i++) {
             root = root.transientFor;
@@ -852,7 +854,11 @@ Item {
     // the selection follows focus changes from outside the overview, e.g. Karousel's key bindings
     Connections {
         target: KWinComponents.Workspace
+        function onWindowAdded(window) {
+            overview.windows = KWinComponents.Workspace.windows;
+        }
         function onWindowRemoved(window) {
+            overview.windows = KWinComponents.Workspace.windows.filter(other => other !== window);
             if (window === overview.draggedWindow) {
                 overview.cancelDrag();
             }
@@ -918,6 +924,7 @@ Item {
     Component.onDestruction: overview.sceneEffect.overviewDestroyed()
 
     Component.onCompleted: {
+        windows = KWinComponents.Workspace.windows;
         karousel.check();
         selectedWindow = KWinComponents.Workspace.activeWindow;
         rows.currentIndex = Math.max(0, KWinComponents.Workspace.desktops.indexOf(currentDesktop()));

@@ -42,7 +42,7 @@ QtObject {
 
     // the windows a desktop's row shows, not minimized ones
     function windowsOn(desktop) {
-        return KWinComponents.Workspace.windows.filter(window => !window.minimized && belongsTo(window, desktop));
+        return overviewRoot.windows.filter(window => !window.minimized && belongsTo(window, desktop));
     }
 
     // Karousel has key bindings that move a whole column for the first twelve desktops, index is the desktop's, the

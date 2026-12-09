@@ -51,6 +51,7 @@ Module {
         Property { name: "cursorPos"; type: "QPoint"; isReadonly: true }
         Signal { name: "cursorPosChanged" }
         Signal { name: "currentActivityChanged" }
+        Signal { name: "windowAdded"; Parameter { name: "window"; type: "QVariant" } }
         Signal { name: "windowRemoved"; Parameter { name: "window"; type: "QVariant" } }
         Signal { name: "windowActivated"; Parameter { name: "window"; type: "QVariant" } }
         Signal { name: "currentDesktopChanged" }

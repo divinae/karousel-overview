@@ -481,7 +481,7 @@ Item {
     // whether the desktop has no windows of its own, in any activity; windows on all desktops don't count, removing it
     // would move the others elsewhere
     function isEmpty() {
-        return !KWinComponents.Workspace.windows.some(window => window.normalWindow && window.desktops.length === 1 && window.desktops[0] === desktop);
+        return !overviewRoot.windows.some(window => window.normalWindow && window.desktops.length === 1 && window.desktops[0] === desktop);
     }
 
     // whether a window is in a column with other windows
