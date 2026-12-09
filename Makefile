@@ -9,8 +9,9 @@ lint:
 	# lint/ describes the part of KWin's QML module the effect uses, qmllint can't load the real one
 	$(QMLLINT) -I lint --max-warnings 0 ./package/contents/ui/*.qml
 
+# node is only where the tests run (the box, CI): installing elsewhere skips them
 test:
-	node --test tests/
+	if command -v node >/dev/null; then node --test tests/; else echo "node missing: JS tests skipped"; fi
 	XDG_CONFIG_HOME=$(CURDIR)/tests/qml/config QT_QPA_PLATFORM=offscreen $(QMLTESTRUNNER) -input tests/qml
 
 # the compiled shaders are committed, so that installing doesn't need Qt's shader tools,
