@@ -71,6 +71,9 @@ Item {
     property bool syncingScroll: false
     // the thumbnails don't animate their movement, stays on a bit after the sync so that they don't animate its end
     property bool holdThumbs: false
+    // the thumbnails go first: their row is destroyed before them, their bindings would then read a null strip
+    property bool destroying: false
+    Component.onDestruction: destroying = true
     // the wallpaper blurred once at the size of the card, each window shows its part of it, see WindowThumb; null when
     // the blur behind windows is off
     readonly property Item blurredWallpaper: blurLoader.item?.texture ?? null
@@ -1142,7 +1145,7 @@ Item {
 
         Repeater {
             id: thumbs
-            model: row.desktop !== null ? windowFilterModel : null
+            model: row.desktop !== null && !row.destroying ? windowFilterModel : null
 
             delegate: WindowThumb {
                 // the linter doesn't match a component's own type inside its file
@@ -1157,7 +1160,7 @@ Item {
         // minimized windows, smaller and dimmed after the strip, click one to restore it
         Repeater {
             id: minimizedThumbs
-            model: row.showMinimized ? minimizedFilterModel : null
+            model: row.showMinimized && !row.destroying ? minimizedFilterModel : null
 
             delegate: Item {
                 id: minimizedThumb
