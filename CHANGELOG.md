@@ -7,6 +7,8 @@
 - Escape during a drag ends only the drag, the window stays where it was, as in Kiri's own overview; before, it closed the overview
 - The blur behind windows is cheaper: each desktop's wallpaper is blurred once while the overview is open and every window shows its part of it, instead of each window blurring its part again on every frame of the zoom and the panning
 - The blurred wallpaper behind the desktops is kept as one picture instead of being drawn again on every frame of the zoom
+- The attention glow and the place of fullscreen and maximized windows follow windows opened or closed while the overview is open
+- Adding or removing a desktop while the overview is open no longer logs errors from the thumbnails of the old rows
 
 ## 0.12.2
 - The touchpad gesture opens the overview also while a desktop switch is still sliding, e.g. right after a three-finger swipe: KWin doesn't start the overview meanwhile, which left it counted as open with nothing on screen, ignoring the gesture for a while; it now starts once the slide is over
