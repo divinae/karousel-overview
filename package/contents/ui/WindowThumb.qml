@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 import "i18n.js" as I18n
@@ -131,25 +130,29 @@ Item {
             radius: thumb.overviewRoot.windowRadius
         }
 
-        // thumbnails don't get KWin's blur behind translucent windows, so blur the part of the wallpaper behind them,
-        // outside the wallpaper its edge is stretched
-        FastBlur {
-            anchors.fill: parent
+        // thumbnails don't get KWin's blur behind translucent windows, so show the part of the desktop's blurred
+        // wallpaper behind them, see DesktopRow's blurredWallpaper; outside the wallpaper its edge is stretched
+        ShaderEffect {
             // the row can go away before its thumbnails, when its desktop is removed
-            visible: thumb.overviewRoot.config.BlurBehindWindows && thumb.strip !== null && thumb.strip.desktop !== null
+            property var source: thumb.strip?.blurredWallpaper ?? null
+            // where the window is on the wallpaper card, the card's width and height being 1, see DesktopRow's
+            // wallpaperItem; moves with the panning and the zoom like the window
+            readonly property vector4d sourceRect: {
+                const strip = thumb.strip;
+                if (strip === null) {
+                    return Qt.vector4d(0, 0, 1, 1);
+                }
+                const cardHeight = Math.max(1, strip.screenGeometry.height * strip.thumbScale);
+                const cardWidth = Math.max(1, strip.cardWidth);
+                return Qt.vector4d((thumb.x - strip.contentX - strip.cardLeft) / cardWidth, thumb.y / cardHeight,
+                                   thumb.width / cardWidth, thumb.height / cardHeight);
+            }
+
+            anchors.fill: parent
+            visible: source !== null
                 // a fullscreen or maximized window is as big as the screen, it hides it anyway
                 && !thumb.filling
-            // FastBlur's largest radius, on a texture of half the size, so it's as strong as KWin's blur
-            radius: 64
-            source: ShaderEffectSource {
-                sourceItem: thumb.strip?.wallpaperBackground ?? null
-                sourceRect: thumb.strip === null ? Qt.rect(0, 0, 0, 0) : Qt.rect((thumb.x - thumb.strip.contentX - thumb.strip.cardLeft) / thumb.strip.thumbScale,
-                                    thumb.y / thumb.strip.thumbScale,
-                                    thumb.width / thumb.strip.thumbScale,
-                                    thumb.height / thumb.strip.thumbScale)
-                textureSize: Qt.size(Math.max(1, thumb.width / 2), Math.max(1, thumb.height / 2))
-                wrapMode: ShaderEffectSource.ClampToEdge
-            }
+            fragmentShader: "blurbehind.frag.qsb"
         }
 
         // a fullscreen or maximized window in a column it shares is shown as big as it was there: dark around it like a

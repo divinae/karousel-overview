@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import org.kde.kirigami as Kirigami
 import org.kde.kwin as KWinComponents
 import "layout.js" as Layout
@@ -70,8 +71,9 @@ Item {
     property bool syncingScroll: false
     // the thumbnails don't animate their movement, stays on a bit after the sync so that they don't animate its end
     property bool holdThumbs: false
-    // for the blur behind translucent windows
-    readonly property Item wallpaperBackground: wallpaperItem
+    // the wallpaper blurred once at the size of the card, each window shows its part of it, see WindowThumb; null when
+    // the blur behind windows is off
+    readonly property Item blurredWallpaper: blurLoader.item?.texture ?? null
     readonly property real contentX: flick.contentX
     // the window whose shift shows how far Karousel moved the windows, null when not syncing
     property var syncAnchor: null
@@ -1032,6 +1034,39 @@ Item {
             activity: KWinComponents.Workspace.currentActivity
             desktop: row.desktop ?? KWinComponents.Workspace.currentDesktop
             outputName: row.overviewRoot.targetScreen.name
+        }
+    }
+
+    // the blur behind translucent windows: blurred once, not for each window on every frame of the zoom or the panning;
+    // as strong as the blur each window had of its own part, FastBlur's radius in the card's pixels, like the windows'
+    Loader {
+        id: blurLoader
+        active: row.overviewRoot.config.BlurBehindWindows && row.desktop !== null
+
+        sourceComponent: Item {
+            // the blurred wallpaper, drawn only where the windows show it; live, but only redrawn when the wallpaper changes
+            readonly property Item texture: blurredTexture
+
+            width: row.screenGeometry.width * row.thumbScale
+            height: row.screenGeometry.height * row.thumbScale
+
+            FastBlur {
+                id: wallpaperBlur
+                anchors.fill: parent
+                // FastBlur's largest radius, on a texture of half the size, so it's as strong as KWin's blur
+                radius: 64
+                source: ShaderEffectSource {
+                    sourceItem: wallpaperItem
+                    textureSize: Qt.size(Math.max(1, wallpaperBlur.width / 2), Math.max(1, wallpaperBlur.height / 2))
+                }
+            }
+
+            ShaderEffectSource {
+                id: blurredTexture
+                sourceItem: wallpaperBlur
+                hideSource: true
+                visible: false
+            }
         }
     }
 
